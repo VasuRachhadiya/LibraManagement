@@ -1,4 +1,4 @@
-﻿// LibraManagement UI helpers: Theme toggle, View switcher, Modals
+// LibraManagement UI helpers: Theme toggle, View switcher, Modals
 (function () {
   var THEME_KEY = 'libramanagement-theme';
   var VIEW_KEY = 'libramanagement-books-view';
