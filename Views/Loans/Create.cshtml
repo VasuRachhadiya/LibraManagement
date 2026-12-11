@@ -1,0 +1,64 @@
+@model LibraryManagementSystem.ViewModels.LoanCreateViewModel
+
+@{
+    ViewData["Title"] = "Issue Book Loan";
+}
+
+<div class="row justify-content-center">
+    <div class="col-lg-7">
+        <div class="d-flex justify-content-between align-items-center mb-3">
+            <div>
+                <h1 class="h2 font-serif-editorial mb-1" style="font-weight: 700;">Issue Book Loan</h1>
+                <p class="text-muted-lm mb-0">Check out an available title to an active library member.</p>
+            </div>
+            <a asp-action="Index" class="btn btn-lm-outline">Back to Loans</a>
+        </div>
+
+        <div class="lm-card">
+            <div class="lm-card-body">
+                <form asp-action="Create" method="post">
+                    @Html.AntiForgeryToken()
+                    <div asp-validation-summary="ModelOnly" class="text-danger mb-3"></div>
+
+                    <div class="form-group">
+                        <label asp-for="BookId" class="font-weight-bold small">Select Available Book</label>
+                        <select asp-for="BookId" asp-items="Model.AvailableBooksList" class="form-control">
+                            <option value="">-- Choose a Book in Stock --</option>
+                        </select>
+                        <span asp-validation-for="BookId" class="text-danger small"></span>
+                    </div>
+
+                    <div class="form-group">
+                        <label asp-for="MemberId" class="font-weight-bold small">Library Member</label>
+                        <select asp-for="MemberId" asp-items="Model.ActiveMembersList" class="form-control">
+                            <option value="">-- Choose an Active Member --</option>
+                        </select>
+                        <span asp-validation-for="MemberId" class="text-danger small"></span>
+                    </div>
+
+                    <div class="form-group">
+                        <label asp-for="LoanDays" class="font-weight-bold small"></label>
+                        <input asp-for="LoanDays" class="form-control" type="number" min="1" max="90" />
+                        <small class="text-muted-lm">Standard circulation period is 14 days. Overdue fee is $0.50/day.</small>
+                        <span asp-validation-for="LoanDays" class="text-danger small d-block"></span>
+                    </div>
+
+                    <div class="form-group">
+                        <label asp-for="Notes" class="font-weight-bold small"></label>
+                        <textarea asp-for="Notes" class="form-control" rows="2" placeholder="Optional checkout notes..."></textarea>
+                        <span asp-validation-for="Notes" class="text-danger small"></span>
+                    </div>
+
+                    <div class="d-flex justify-content-end mt-3 pt-3 border-top" style="gap: 0.5rem; border-color: var(--lm-border) !important;">
+                        <a asp-action="Index" class="btn btn-lm-outline">Cancel</a>
+                        <button type="submit" class="btn btn-lm-primary">Confirm Checkout</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    @{await Html.RenderPartialAsync("_ValidationScriptsPartial");}
+}

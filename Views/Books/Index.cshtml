@@ -1,0 +1,341 @@
+@model LibraryManagementSystem.ViewModels.LibraryFilterViewModel
+
+@{
+    ViewData["Title"] = "Catalog";
+    string[] spineClasses = { "", "spine-amber", "spine-indigo", "spine-rose" };
+}
+
+<div class="d-flex flex-column flex-md-row justify-content-between align-items-md-center mb-4" style="gap: 1rem;">
+    <div>
+        <h1 class="h2 font-serif-editorial mb-1" style="font-weight: 700;">Book Catalog</h1>
+        <p class="text-muted-lm mb-0">
+            Showing <strong>@Model.TotalBooksCount</strong> title(s) &middot;
+            <strong>@Model.TotalCopiesAvailable</strong> copies available across <strong>@Model.TotalAuthorsCount</strong> authors
+        </p>
+    </div>
+
+    <div class="d-flex flex-wrap align-items-center" style="gap: 0.5rem;">
+        <div class="lm-tab-pills" role="group" aria-label="View mode">
+            <button type="button" id="btnGridView" class="btn btn-sm lm-tab-pill active border-0">Grid</button>
+            <button type="button" id="btnTableView" class="btn btn-sm lm-tab-pill border-0">Table</button>
+        </div>
+
+        <a asp-action="ExportCsv"
+           asp-route-genre="@Model.Genre"
+           asp-route-publicationYear="@Model.PublicationYear"
+           asp-route-searchTerm="@Model.SearchTerm"
+           asp-route-availability="@Model.Availability"
+           asp-route-sortBy="@Model.SortBy"
+           class="btn btn-lm-outline">Export CSV</a>
+
+        <a asp-action="Create" class="btn btn-lm-primary">+ Add Book</a>
+    </div>
+</div>
+
+<!-- Search & Filter Bar -->
+<div class="lm-card mb-4">
+    <div class="lm-card-body">
+        <form method="get" asp-action="Index">
+            <div class="row">
+                <div class="col-md-4 mb-2 mb-md-0">
+                    <label for="searchTerm" class="small font-weight-bold text-muted-lm mb-1">Search</label>
+                    <input id="searchTerm" name="searchTerm" value="@Model.SearchTerm" class="form-control"
+                           placeholder="Title, author, ISBN, or genre..." />
+                </div>
+
+                <div class="col-sm-6 col-md-2 mb-2 mb-md-0">
+                    <label for="genre" class="small font-weight-bold text-muted-lm mb-1">Genre</label>
+                    <select id="genre" name="genre" class="form-control">
+                        <option value="">All Genres</option>
+                        @foreach (var g in Model.AvailableGenres)
+                        {
+                            <option value="@g" selected="@(string.Equals(Model.Genre, g, StringComparison.OrdinalIgnoreCase) ? "selected" : null)">
+                                @g
+                            </option>
+                        }
+                    </select>
+                </div>
+
+                <div class="col-sm-6 col-md-2 mb-2 mb-md-0">
+                    <label for="publicationYear" class="small font-weight-bold text-muted-lm mb-1">Year</label>
+                    <select id="publicationYear" name="publicationYear" class="form-control">
+                        <option value="">All Years</option>
+                        @foreach (var y in Model.AvailableYears)
+                        {
+                            <option value="@y" selected="@(Model.PublicationYear == y ? "selected" : null)">
+                                @y
+                            </option>
+                        }
+                    </select>
+                </div>
+
+                <div class="col-sm-6 col-md-2 mb-2 mb-md-0">
+                    <label for="availability" class="small font-weight-bold text-muted-lm mb-1">Stock</label>
+                    <select id="availability" name="availability" class="form-control">
+                        <option value="all" selected="@(Model.Availability == "all" ? "selected" : null)">All Stock</option>
+                        <option value="in-stock" selected="@(Model.Availability == "in-stock" ? "selected" : null)">In Stock</option>
+                        <option value="low-stock" selected="@(Model.Availability == "low-stock" ? "selected" : null)">Low Stock (&le;2)</option>
+                        <option value="out-of-stock" selected="@(Model.Availability == "out-of-stock" ? "selected" : null)">Out of Stock</option>
+                    </select>
+                </div>
+
+                <div class="col-sm-6 col-md-2">
+                    <label for="sortBy" class="small font-weight-bold text-muted-lm mb-1">Sort By</label>
+                    <select id="sortBy" name="sortBy" class="form-control">
+                        <option value="title" selected="@(Model.SortBy == "title" ? "selected" : null)">Title (A–Z)</option>
+                        <option value="year-desc" selected="@(Model.SortBy == "year-desc" ? "selected" : null)">Newest Year</option>
+                        <option value="price-asc" selected="@(Model.SortBy == "price-asc" ? "selected" : null)">Price: Low–High</option>
+                        <option value="price-desc" selected="@(Model.SortBy == "price-desc" ? "selected" : null)">Price: High–Low</option>
+                        <option value="stock-desc" selected="@(Model.SortBy == "stock-desc" ? "selected" : null)">Most Copies</option>
+                    </select>
+                </div>
+            </div>
+
+            <div class="d-flex justify-content-end mt-3" style="gap: 0.5rem;">
+                @if (Model.HasActiveFilters)
+                {
+                    <a asp-action="Index" class="btn btn-sm btn-lm-outline">Reset Filters</a>
+                }
+                <button type="submit" class="btn btn-sm btn-lm-primary px-3">Apply Filters</button>
+            </div>
+        </form>
+    </div>
+</div>
+
+@if (Model.Books.Any())
+{
+    <!-- Grid View -->
+    <div id="booksGridView" class="row">
+        @{ int cardIndex = 0; }
+        @foreach (var item in Model.Books)
+        {
+            var spine = spineClasses[cardIndex % spineClasses.Length];
+            cardIndex++;
+            <div class="col-md-6 col-lg-4 mb-4">
+                <div class="lm-book-card">
+                    <div class="lm-book-spine @spine"></div>
+                    <div class="lm-card-body d-flex flex-column h-100">
+                        <div class="d-flex justify-content-between align-items-start mb-2" style="gap: 0.5rem;">
+                            <span class="lm-pill lm-pill-neutral">@item.Genre</span>
+                            @if (item.CopiesAvailable == 0)
+                            {
+                                <span class="lm-pill lm-pill-danger">Out of Stock</span>
+                            }
+                            else if (item.CopiesAvailable <= 2)
+                            {
+                                <span class="lm-pill lm-pill-warning">@item.CopiesAvailable left</span>
+                            }
+                            else
+                            {
+                                <span class="lm-pill lm-pill-success">@item.CopiesAvailable available</span>
+                            }
+                        </div>
+
+                        <h2 class="h5 font-serif-editorial mb-1" style="font-weight: 700;">
+                            <a asp-action="Details" asp-route-id="@item.BookId" style="color: var(--lm-text);">
+                                @item.Title
+                            </a>
+                        </h2>
+                        <div class="small text-muted-lm mb-3">
+                            by <a asp-controller="Authors" asp-action="Details" asp-route-id="@item.AuthorId" style="color: var(--lm-text); font-weight: 600;">@item.AuthorName</a>
+                            &middot; @item.PublicationYear
+                        </div>
+
+                        <div class="d-flex justify-content-between align-items-center py-2 px-3 mb-3 rounded" style="background-color: var(--lm-surface-subtle); border: 1px solid var(--lm-border);">
+                            <div>
+                                <div class="small text-muted-lm">Price</div>
+                                <strong>$@item.Price.ToString("F2")</strong>
+                            </div>
+                            <div class="text-right">
+                                <div class="small text-muted-lm">Quick Stock</div>
+                                <div class="d-inline-flex align-items-center" style="gap: 0.35rem;">
+                                    <form asp-action="AdjustStock" asp-route-id="@item.BookId" asp-route-delta="-1" method="post" class="d-inline">
+                                        @Html.AntiForgeryToken()
+                                        <button type="submit" class="btn btn-sm btn-lm-outline stock-btn" @(item.CopiesAvailable <= 0 ? "disabled" : "")>-</button>
+                                    </form>
+                                    <span class="font-weight-bold px-1">@item.CopiesAvailable</span>
+                                    <form asp-action="AdjustStock" asp-route-id="@item.BookId" asp-route-delta="1" method="post" class="d-inline">
+                                        @Html.AntiForgeryToken()
+                                        <button type="submit" class="btn btn-sm btn-lm-outline stock-btn">+</button>
+                                    </form>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="small text-muted-lm mb-3">
+                            ISBN: @(string.IsNullOrEmpty(item.ISBN) ? "N/A" : item.ISBN)
+                            @if (item.ActiveLoansCount > 0)
+                            {
+                                <span>&middot; <strong>@item.ActiveLoansCount</strong> on loan</span>
+                            }
+                        </div>
+
+                        <div class="mt-auto d-flex justify-content-between align-items-center pt-2 border-top" style="border-color: var(--lm-border) !important;">
+                            @if (item.CopiesAvailable > 0)
+                            {
+                                <button type="button"
+                                        class="btn btn-sm btn-lm-primary"
+                                        data-toggle="modal"
+                                        data-target="#quickBorrowModal"
+                                        data-book-id="@item.BookId"
+                                        data-book-title="@item.Title">
+                                    Borrow
+                                </button>
+                            }
+                            else
+                            {
+                                <button type="button" class="btn btn-sm btn-lm-outline" disabled>Unavailable</button>
+                            }
+
+                            <div class="d-flex" style="gap: 0.35rem;">
+                                <a asp-action="Details" asp-route-id="@item.BookId" class="btn btn-sm btn-lm-outline">Details</a>
+                                <a asp-action="Edit" asp-route-id="@item.BookId" class="btn btn-sm btn-lm-outline">Edit</a>
+                                <form asp-action="Delete" asp-route-id="@item.BookId" method="post" class="d-inline">
+                                    @Html.AntiForgeryToken()
+                                    <button type="button" class="btn btn-sm btn-outline-danger js-confirm-delete"
+                                            data-confirm-message="Delete '@item.Title' and all associated loan history?">Delete</button>
+                                </form>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        }
+    </div>
+
+    <!-- Table View -->
+    <div id="booksTableView" class="lm-card d-none">
+        <div class="table-responsive">
+            <table class="table lm-table">
+                <thead>
+                    <tr>
+                        <th>Title &amp; ISBN</th>
+                        <th>Author</th>
+                        <th>Genre</th>
+                        <th>Year</th>
+                        <th>Price</th>
+                        <th>Availability</th>
+                        <th class="text-right">Actions</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var item in Model.Books)
+                    {
+                        <tr>
+                            <td>
+                                <a asp-action="Details" asp-route-id="@item.BookId" class="font-weight-bold" style="color: var(--lm-text);">
+                                    @item.Title
+                                </a>
+                                <div class="small text-muted-lm">@(string.IsNullOrEmpty(item.ISBN) ? "No ISBN" : item.ISBN)</div>
+                            </td>
+                            <td>
+                                <a asp-controller="Authors" asp-action="Details" asp-route-id="@item.AuthorId" style="color: var(--lm-text);">
+                                    @item.AuthorName
+                                </a>
+                            </td>
+                            <td><span class="lm-pill lm-pill-neutral">@item.Genre</span></td>
+                            <td>@item.PublicationYear</td>
+                            <td>$@item.Price.ToString("F2")</td>
+                            <td>
+                                @if (item.CopiesAvailable == 0)
+                                {
+                                    <span class="lm-pill lm-pill-danger">Out of stock</span>
+                                }
+                                else if (item.CopiesAvailable <= 2)
+                                {
+                                    <span class="lm-pill lm-pill-warning">@item.CopiesAvailable left</span>
+                                }
+                                else
+                                {
+                                    <span class="lm-pill lm-pill-success">@item.CopiesAvailable available</span>
+                                }
+                            </td>
+                            <td class="text-right text-nowrap">
+                                @if (item.CopiesAvailable > 0)
+                                {
+                                    <button type="button"
+                                            class="btn btn-sm btn-lm-primary mr-1"
+                                            data-toggle="modal"
+                                            data-target="#quickBorrowModal"
+                                            data-book-id="@item.BookId"
+                                            data-book-title="@item.Title">Borrow</button>
+                                }
+                                <a asp-action="Details" asp-route-id="@item.BookId" class="btn btn-sm btn-lm-outline">Details</a>
+                                <a asp-action="Edit" asp-route-id="@item.BookId" class="btn btn-sm btn-lm-outline">Edit</a>
+                                <form asp-action="Delete" asp-route-id="@item.BookId" method="post" class="d-inline">
+                                    @Html.AntiForgeryToken()
+                                    <button type="button" class="btn btn-sm btn-outline-danger js-confirm-delete"
+                                            data-confirm-message="Delete '@item.Title' and all associated loan history?">Delete</button>
+                                </form>
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    </div>
+}
+else
+{
+    <div class="lm-card">
+        <div class="lm-card-body text-center py-5">
+            <h3 class="h5 font-weight-bold mb-2">No books match your filters</h3>
+            <p class="text-muted-lm mb-3">Try clearing your search or adding a new book to the library catalog.</p>
+            <a asp-action="Index" class="btn btn-lm-outline mr-2">Reset Filters</a>
+            <a asp-action="Create" class="btn btn-lm-primary">+ Add New Book</a>
+        </div>
+    </div>
+}
+
+<!-- Quick Borrow Modal -->
+<div class="modal fade" id="quickBorrowModal" tabindex="-1" role="dialog" aria-labelledby="quickBorrowModalTitle" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered" role="document">
+        <div class="modal-content">
+            <form asp-controller="Loans" asp-action="QuickBorrow" method="post">
+                @Html.AntiForgeryToken()
+                <input type="hidden" id="quickBorrowBookId" name="bookId" value="" />
+                <div class="modal-header">
+                    <h5 class="modal-title font-weight-bold" id="quickBorrowModalTitle">Issue Book Loan</h5>
+                    <button type="button" class="close" data-dismiss="modal" aria-label="Close">
+                        <span aria-hidden="true">&times;</span>
+                    </button>
+                </div>
+                <div class="modal-body">
+                    <p class="mb-3">
+                        Issuing: <strong id="quickBorrowBookTitle">Selected Book</strong>
+                    </p>
+
+                    <div class="form-group">
+                        <label for="quickBorrowMemberId" class="font-weight-bold small">Select Active Member</label>
+                        <select id="quickBorrowMemberId" name="memberId" class="form-control" required>
+                            <option value="">-- Choose a Library Member --</option>
+                            @foreach (var m in Model.ActiveMembersList)
+                            {
+                                <option value="@m.Value">@m.Text</option>
+                            }
+                        </select>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="quickBorrowDays" class="font-weight-bold small">Loan Duration (Days)</label>
+                        <select id="quickBorrowDays" name="loanDays" class="form-control">
+                            <option value="7">7 Days (1 Week)</option>
+                            <option value="14" selected>14 Days (Standard)</option>
+                            <option value="21">21 Days (Extended)</option>
+                            <option value="30">30 Days (Monthly)</option>
+                        </select>
+                    </div>
+
+                    <div class="form-group mb-0">
+                        <label for="quickBorrowNotes" class="font-weight-bold small">Notes (Optional)</label>
+                        <input id="quickBorrowNotes" name="notes" class="form-control" placeholder="e.g., Condition note or reading group" />
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-lm-outline" data-dismiss="modal">Cancel</button>
+                    <button type="submit" class="btn btn-lm-primary">Confirm Checkout</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>

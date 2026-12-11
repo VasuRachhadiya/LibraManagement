@@ -1,0 +1,81 @@
+@model LibraryManagementSystem.Models.Member
+
+@{
+    ViewData["Title"] = "Register Member";
+}
+
+<div class="row justify-content-center">
+    <div class="col-lg-7">
+        <div class="d-flex justify-content-between align-items-center mb-3">
+            <div>
+                <h1 class="h2 font-serif-editorial mb-1" style="font-weight: 700;">Register Member</h1>
+                <p class="text-muted-lm mb-0">Add a new patron to the library system.</p>
+            </div>
+            <a asp-action="Index" class="btn btn-lm-outline">Back to Members</a>
+        </div>
+
+        <div class="lm-card">
+            <div class="lm-card-body">
+                <form asp-action="Create" method="post">
+                    @Html.AntiForgeryToken()
+                    <div asp-validation-summary="ModelOnly" class="text-danger mb-3"></div>
+
+                    <div class="row">
+                        <div class="col-md-8 form-group">
+                            <label asp-for="FullName" class="font-weight-bold small"></label>
+                            <input asp-for="FullName" class="form-control" placeholder="e.g., Elena Vance" />
+                            <span asp-validation-for="FullName" class="text-danger small"></span>
+                        </div>
+                        <div class="col-md-4 form-group">
+                            <label asp-for="MembershipCode" class="font-weight-bold small"></label>
+                            <input asp-for="MembershipCode" class="form-control" />
+                            <span asp-validation-for="MembershipCode" class="text-danger small"></span>
+                        </div>
+                    </div>
+
+                    <div class="row">
+                        <div class="col-md-6 form-group">
+                            <label asp-for="Email" class="font-weight-bold small"></label>
+                            <input asp-for="Email" type="email" class="form-control" />
+                            <span asp-validation-for="Email" class="text-danger small"></span>
+                        </div>
+                        <div class="col-md-6 form-group">
+                            <label asp-for="Phone" class="font-weight-bold small"></label>
+                            <input asp-for="Phone" class="form-control" placeholder="+1 (555) 000-0000" />
+                            <span asp-validation-for="Phone" class="text-danger small"></span>
+                        </div>
+                    </div>
+
+                    <div class="row">
+                        <div class="col-md-6 form-group">
+                            <label asp-for="Tier" class="font-weight-bold small"></label>
+                            <select asp-for="Tier" class="form-control">
+                                <option value="Standard">Standard</option>
+                                <option value="Student">Student</option>
+                                <option value="Premium">Premium</option>
+                            </select>
+                        </div>
+                        <div class="col-md-6 form-group">
+                            <label asp-for="JoinedDate" class="font-weight-bold small"></label>
+                            <input asp-for="JoinedDate" type="date" class="form-control" />
+                        </div>
+                    </div>
+
+                    <div class="form-check mb-3">
+                        <input asp-for="IsActive" class="form-check-input" />
+                        <label asp-for="IsActive" class="form-check-label font-weight-bold small">Active Membership</label>
+                    </div>
+
+                    <div class="d-flex justify-content-end pt-3 border-top" style="gap: 0.5rem; border-color: var(--lm-border) !important;">
+                        <a asp-action="Index" class="btn btn-lm-outline">Cancel</a>
+                        <button type="submit" class="btn btn-lm-primary">Register Member</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    @{await Html.RenderPartialAsync("_ValidationScriptsPartial");}
+}

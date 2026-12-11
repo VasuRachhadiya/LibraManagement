@@ -1,0 +1,98 @@
+@model LibraryManagementSystem.ViewModels.AuthorsIndexViewModel
+
+@{
+    ViewData["Title"] = "Authors Directory";
+}
+
+<div class="d-flex flex-column flex-md-row justify-content-between align-items-md-center mb-4" style="gap: 1rem;">
+    <div>
+        <h1 class="h2 font-serif-editorial mb-1" style="font-weight: 700;">Authors Directory</h1>
+        <p class="text-muted-lm mb-0">Explore registered writers, biographies, and published works in the library.</p>
+    </div>
+    <div class="d-flex" style="gap: 0.5rem;">
+        <a asp-controller="Books" asp-action="Create" class="btn btn-lm-outline">Add Book</a>
+        <a asp-action="Create" class="btn btn-lm-primary">+ Add Author</a>
+    </div>
+</div>
+
+<div class="lm-card mb-4">
+    <div class="lm-card-body">
+        <form method="get" asp-action="Index" class="row align-items-end">
+            <div class="col-md-6 mb-2 mb-md-0">
+                <label for="searchTerm" class="small font-weight-bold text-muted-lm mb-1">Search Authors</label>
+                <input id="searchTerm" name="searchTerm" value="@Model.SearchTerm" class="form-control"
+                       placeholder="Search by author name, email, or country..." />
+            </div>
+            <div class="col-md-3 mb-2 mb-md-0">
+                <label for="country" class="small font-weight-bold text-muted-lm mb-1">Country</label>
+                <select id="country" name="country" class="form-control">
+                    <option value="">All Countries</option>
+                    @foreach (var c in Model.AvailableCountries)
+                    {
+                        <option value="@c" selected="@(string.Equals(Model.Country, c, StringComparison.OrdinalIgnoreCase) ? "selected" : null)">
+                            @c
+                        </option>
+                    }
+                </select>
+            </div>
+            <div class="col-md-3 d-flex justify-content-md-end" style="gap: 0.5rem;">
+                @if (!string.IsNullOrWhiteSpace(Model.SearchTerm) || !string.IsNullOrWhiteSpace(Model.Country))
+                {
+                    <a asp-action="Index" class="btn btn-lm-outline">Reset</a>
+                }
+                <button type="submit" class="btn btn-lm-primary">Filter</button>
+            </div>
+        </form>
+    </div>
+</div>
+
+@if (Model.Authors.Any())
+{
+    <div class="row">
+        @foreach (var author in Model.Authors)
+        {
+            var bookCount = author.Books?.Count ?? 0;
+            <div class="col-md-6 col-lg-4 mb-4">
+                <div class="lm-card lm-card-hover h-100 d-flex flex-column">
+                    <div class="lm-card-body d-flex flex-column h-100">
+                        <div class="d-flex justify-content-between align-items-start mb-2">
+                            <span class="lm-pill lm-pill-neutral">@(string.IsNullOrEmpty(author.Country) ? "International" : author.Country)</span>
+                            <span class="lm-pill lm-pill-success">@bookCount book(s)</span>
+                        </div>
+
+                        <h2 class="h5 font-serif-editorial mb-1" style="font-weight: 700;">
+                            <a asp-action="Details" asp-route-id="@author.AuthorId" style="color: var(--lm-text);">
+                                @author.Name
+                            </a>
+                        </h2>
+                        <div class="small text-muted-lm mb-2">@(string.IsNullOrEmpty(author.Email) ? "No email listed" : author.Email)</div>
+                        <p class="small text-muted-lm mb-3">
+                            @(string.IsNullOrEmpty(author.Bio) ? "No biography available yet." : (author.Bio.Length > 130 ? author.Bio.Substring(0, 127) + "..." : author.Bio))
+                        </p>
+
+                        <div class="mt-auto d-flex justify-content-between align-items-center pt-2 border-top" style="border-color: var(--lm-border) !important;">
+                            <a asp-controller="Books" asp-action="Create" asp-route-authorId="@author.AuthorId" class="btn btn-sm btn-lm-outline">+ Book</a>
+                            <div class="d-flex" style="gap: 0.35rem;">
+                                <a asp-action="Details" asp-route-id="@author.AuthorId" class="btn btn-sm btn-lm-outline">Details</a>
+                                <a asp-action="Edit" asp-route-id="@author.AuthorId" class="btn btn-sm btn-lm-outline">Edit</a>
+                                <form asp-action="Delete" asp-route-id="@author.AuthorId" method="post" class="d-inline">
+                                    @Html.AntiForgeryToken()
+                                    <button type="button" class="btn btn-sm btn-outline-danger js-confirm-delete"
+                                            data-confirm-message="Delete '@author.Name' and all @bookCount associated book(s)?">Delete</button>
+                                </form>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        }
+    </div>
+}
+else
+{
+    <div class="lm-card">
+        <div class="lm-card-body text-center py-5 text-muted-lm">
+            No authors match your search criteria.
+        </div>
+    </div>
+}

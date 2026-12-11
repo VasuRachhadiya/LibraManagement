@@ -1,0 +1,102 @@
+@model LibraryManagementSystem.ViewModels.MembersIndexViewModel
+
+@{
+    ViewData["Title"] = "Library Members";
+}
+
+<div class="d-flex flex-column flex-md-row justify-content-between align-items-md-center mb-4" style="gap: 1rem;">
+    <div>
+        <h1 class="h2 font-serif-editorial mb-1" style="font-weight: 700;">Library Members</h1>
+        <p class="text-muted-lm mb-0">Manage patron accounts, membership tiers, and active loans.</p>
+    </div>
+    <a asp-action="Create" class="btn btn-lm-primary">+ Register Member</a>
+</div>
+
+<div class="lm-card mb-4">
+    <div class="lm-card-body">
+        <form method="get" asp-action="Index" class="row align-items-end">
+            <div class="col-md-6 mb-2 mb-md-0">
+                <label for="searchTerm" class="small font-weight-bold text-muted-lm mb-1">Search Members</label>
+                <input id="searchTerm" name="searchTerm" value="@Model.SearchTerm" class="form-control"
+                       placeholder="Name, email, or membership ID (e.g., LIB-1001)..." />
+            </div>
+            <div class="col-md-3 mb-2 mb-md-0">
+                <label for="tier" class="small font-weight-bold text-muted-lm mb-1">Membership Tier</label>
+                <select id="tier" name="tier" class="form-control">
+                    <option value="">All Tiers</option>
+                    <option value="Standard" selected="@(Model.Tier == "Standard" ? "selected" : null)">Standard</option>
+                    <option value="Student" selected="@(Model.Tier == "Student" ? "selected" : null)">Student</option>
+                    <option value="Premium" selected="@(Model.Tier == "Premium" ? "selected" : null)">Premium</option>
+                </select>
+            </div>
+            <div class="col-md-3 d-flex justify-content-md-end" style="gap: 0.5rem;">
+                @if (!string.IsNullOrWhiteSpace(Model.SearchTerm) || !string.IsNullOrWhiteSpace(Model.Tier))
+                {
+                    <a asp-action="Index" class="btn btn-lm-outline">Reset</a>
+                }
+                <button type="submit" class="btn btn-lm-primary">Filter</button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<div class="lm-card">
+    <div class="table-responsive">
+        @if (Model.Members.Any())
+        {
+            <table class="table lm-table">
+                <thead>
+                    <tr>
+                        <th>Member</th>
+                        <th>Membership ID</th>
+                        <th>Tier</th>
+                        <th>Active Loans</th>
+                        <th>Status</th>
+                        <th class="text-right">Actions</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var member in Model.Members)
+                    {
+                        var activeLoans = member.Loans?.Count(l => l.Status != "Returned") ?? 0;
+                        <tr>
+                            <td>
+                                <a asp-action="Details" asp-route-id="@member.MemberId" class="font-weight-bold" style="color: var(--lm-text);">
+                                    @member.FullName
+                                </a>
+                                <div class="small text-muted-lm">@member.Email</div>
+                            </td>
+                            <td><code>@member.MembershipCode</code></td>
+                            <td><span class="lm-pill lm-pill-info">@member.Tier</span></td>
+                            <td>@activeLoans</td>
+                            <td>
+                                @if (member.IsActive)
+                                {
+                                    <span class="lm-pill lm-pill-success">Active</span>
+                                }
+                                else
+                                {
+                                    <span class="lm-pill lm-pill-neutral">Inactive</span>
+                                }
+                            </td>
+                            <td class="text-right text-nowrap">
+                                <a asp-controller="Loans" asp-action="Create" asp-route-memberId="@member.MemberId" class="btn btn-sm btn-lm-primary">Issue Loan</a>
+                                <a asp-action="Details" asp-route-id="@member.MemberId" class="btn btn-sm btn-lm-outline">Details</a>
+                                <a asp-action="Edit" asp-route-id="@member.MemberId" class="btn btn-sm btn-lm-outline">Edit</a>
+                                <form asp-action="Delete" asp-route-id="@member.MemberId" method="post" class="d-inline">
+                                    @Html.AntiForgeryToken()
+                                    <button type="button" class="btn btn-sm btn-outline-danger js-confirm-delete"
+                                            data-confirm-message="Remove member '@member.FullName'? Active loans will be returned automatically.">Delete</button>
+                                </form>
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        }
+        else
+        {
+            <div class="p-5 text-center text-muted-lm">No members found matching your filter.</div>
+        }
+    </div>
+</div>

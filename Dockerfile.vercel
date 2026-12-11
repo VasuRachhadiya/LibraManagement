@@ -1,0 +1,22 @@
+# Stage 1: Build and publish ASP.NET Core 8.0 application
+FROM mcr.microsoft.com/dotnet/sdk:8.0 AS build
+WORKDIR /src
+
+COPY LibraryManagementSystem.csproj ./
+RUN dotnet restore LibraryManagementSystem.csproj
+
+COPY . ./
+RUN dotnet publish LibraryManagementSystem.csproj -c Release -o /app/publish --no-restore
+
+# Stage 2: Runtime image
+FROM mcr.microsoft.com/dotnet/aspnet:8.0 AS final
+WORKDIR /app
+
+COPY --from=build /app/publish ./
+
+# Listen on port 80 by default (or $PORT when provided by Vercel)
+ENV ASPNETCORE_ENVIRONMENT=Production
+ENV DOTNET_RUNNING_IN_CONTAINER=true
+EXPOSE 80
+
+ENTRYPOINT ["sh", "-c", "ASPNETCORE_URLS=http://0.0.0.0:${PORT:-80} exec dotnet LibraryManagementSystem.dll"]

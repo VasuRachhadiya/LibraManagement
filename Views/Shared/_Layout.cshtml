@@ -1,0 +1,136 @@
+@{
+    var currentController = ViewContext.RouteData.Values["controller"]?.ToString() ?? "";
+}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>@ViewData["Title"] - LibraManagement</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Newsreader:opsz,wght@6..72,600;6..72,700&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
+    <link rel="stylesheet" href="~/lib/bootstrap/dist/css/bootstrap.min.css" />
+    <link rel="stylesheet" href="~/css/site.css" asp-append-version="true" />
+</head>
+<body>
+    <header>
+        <nav class="navbar navbar-expand-lg lm-navbar">
+            <div class="container">
+                <a class="lm-brand" asp-controller="Dashboard" asp-action="Index">
+                    <span class="lm-brand-mark" aria-hidden="true">
+                        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                            <path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"></path>
+                            <path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"></path>
+                        </svg>
+                    </span>
+                    <span>LibraManagement</span>
+                </a>
+
+                <button class="navbar-toggler border" type="button" data-toggle="collapse" data-target="#mainNav"
+                        aria-controls="mainNav" aria-expanded="false" aria-label="Toggle navigation">
+                    <span class="navbar-toggler-icon" style="display:inline-flex;align-items:center;justify-content:center;">☰</span>
+                </button>
+
+                <div class="collapse navbar-collapse" id="mainNav">
+                    <ul class="navbar-nav mr-auto ml-lg-4 mt-2 mt-lg-0" style="gap: 0.25rem;">
+                        <li class="nav-item">
+                            <a class="nav-link lm-nav-link @(currentController == "Dashboard" ? "active" : "")"
+                               asp-controller="Dashboard" asp-action="Index">Dashboard</a>
+                        </li>
+                        <li class="nav-item">
+                            <a class="nav-link lm-nav-link @(currentController == "Books" ? "active" : "")"
+                               asp-controller="Books" asp-action="Index">Catalog</a>
+                        </li>
+                        <li class="nav-item">
+                            <a class="nav-link lm-nav-link @(currentController == "Loans" ? "active" : "")"
+                               asp-controller="Loans" asp-action="Index">Circulation</a>
+                        </li>
+                        <li class="nav-item">
+                            <a class="nav-link lm-nav-link @(currentController == "Members" ? "active" : "")"
+                               asp-controller="Members" asp-action="Index">Members</a>
+                        </li>
+                        <li class="nav-item">
+                            <a class="nav-link lm-nav-link @(currentController == "Authors" ? "active" : "")"
+                               asp-controller="Authors" asp-action="Index">Authors</a>
+                        </li>
+                    </ul>
+
+                    <div class="d-flex align-items-center mt-2 mt-lg-0" style="gap: 0.5rem;">
+                        <button type="button" id="themeToggleBtn" class="btn btn-sm btn-lm-outline" title="Toggle light/dark theme">
+                            <span id="themeToggleIcon">☾</span> <span id="themeToggleLabel">Dark</span>
+                        </button>
+                        <a asp-controller="Loans" asp-action="Create" class="btn btn-sm btn-lm-outline">Issue Loan</a>
+                        <a asp-controller="Books" asp-action="Create" class="btn btn-sm btn-lm-primary">+ Add Book</a>
+                    </div>
+                </div>
+            </div>
+        </nav>
+    </header>
+
+    <div class="container py-4">
+        @if (TempData["SuccessMessage"] != null)
+        {
+            <div class="alert alert-success alert-dismissible fade show shadow-sm border-0" role="alert" style="border-radius: 10px;">
+                <strong>Done:</strong> @TempData["SuccessMessage"]
+                <button type="button" class="close" data-dismiss="alert" aria-label="Close">
+                    <span aria-hidden="true">&times;</span>
+                </button>
+            </div>
+        }
+
+        @if (TempData["ErrorMessage"] != null)
+        {
+            <div class="alert alert-danger alert-dismissible fade show shadow-sm border-0" role="alert" style="border-radius: 10px;">
+                <strong>Attention:</strong> @TempData["ErrorMessage"]
+                <button type="button" class="close" data-dismiss="alert" aria-label="Close">
+                    <span aria-hidden="true">&times;</span>
+                </button>
+            </div>
+        }
+
+        <main role="main">
+            @RenderBody()
+        </main>
+    </div>
+
+    <!-- Global Delete Confirmation Modal -->
+    <div class="modal fade" id="globalConfirmModal" tabindex="-1" role="dialog" aria-labelledby="globalConfirmTitle" aria-hidden="true">
+        <div class="modal-dialog modal-dialog-centered" role="document">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title font-weight-bold" id="globalConfirmTitle">Confirm Deletion</h5>
+                    <button type="button" class="close" data-dismiss="modal" aria-label="Close">
+                        <span aria-hidden="true">&times;</span>
+                    </button>
+                </div>
+                <div class="modal-body">
+                    <p class="mb-0" id="globalConfirmMessage">Are you sure you want to delete this item?</p>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-lm-outline" data-dismiss="modal">Cancel</button>
+                    <button type="button" class="btn btn-danger font-weight-bold" id="globalConfirmProceedBtn">Delete</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <footer class="lm-footer">
+        <div class="container d-flex flex-column flex-sm-row justify-content-between align-items-center" style="gap: 0.5rem;">
+            <div>
+                <strong style="color: var(--lm-text);">LibraManagement</strong> &middot; ASP.NET Core 8.0 MVC &amp; EF Core SQLite
+            </div>
+            <div>
+                <a asp-controller="Dashboard" asp-action="Index" class="text-muted-lm mr-3">Dashboard</a>
+                <a asp-controller="Books" asp-action="ExportCsv" class="text-muted-lm mr-3">Export CSV</a>
+                <a href="/api/health" target="_blank" class="text-muted-lm">API Health</a>
+            </div>
+        </div>
+    </footer>
+
+    <script src="~/lib/jquery/dist/jquery.min.js"></script>
+    <script src="~/lib/bootstrap/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="~/js/site.js" asp-append-version="true"></script>
+    @await RenderSectionAsync("Scripts", required: false)
+</body>
+</html>

@@ -1,0 +1,260 @@
+@model LibraryManagementSystem.ViewModels.DashboardViewModel
+
+@{
+    ViewData["Title"] = "Library Dashboard";
+}
+
+<div class="d-flex flex-column flex-md-row justify-content-between align-items-md-center mb-4" style="gap: 1rem;">
+    <div>
+        <h1 class="h2 font-serif-editorial mb-1" style="font-weight: 700;">Library Command Center</h1>
+        <p class="text-muted-lm mb-0">Live overview of catalog inventory, active circulation, member activity, and stock alerts.</p>
+    </div>
+    <div class="d-flex flex-wrap" style="gap: 0.5rem;">
+        <a asp-controller="Loans" asp-action="Create" class="btn btn-lm-primary">+ Issue Book Loan</a>
+        <a asp-controller="Books" asp-action="Create" class="btn btn-lm-outline">Add Book</a>
+        <a asp-controller="Members" asp-action="Create" class="btn btn-lm-outline">Register Member</a>
+        <a asp-controller="Books" asp-action="ExportCsv" class="btn btn-lm-outline">Export CSV</a>
+    </div>
+</div>
+
+<!-- KPI Grid -->
+<div class="row mb-4">
+    <div class="col-sm-6 col-lg-3 mb-3 mb-lg-0">
+        <div class="lm-kpi-card">
+            <div class="d-flex justify-content-between align-items-start">
+                <span class="lm-kpi-label">Catalog Titles</span>
+                <span class="lm-kpi-icon lm-pill-success">📚</span>
+            </div>
+            <div class="lm-kpi-value">@Model.TotalTitles</div>
+            <div class="lm-kpi-sub">@Model.TotalCopiesAvailable copies ready on shelf</div>
+        </div>
+    </div>
+
+    <div class="col-sm-6 col-lg-3 mb-3 mb-lg-0">
+        <div class="lm-kpi-card">
+            <div class="d-flex justify-content-between align-items-start">
+                <span class="lm-kpi-label">Active Loans</span>
+                <span class="lm-kpi-icon @(Model.OverdueLoansCount > 0 ? "lm-pill-danger" : "lm-pill-info")">📖</span>
+            </div>
+            <div class="lm-kpi-value">@Model.ActiveLoansCount</div>
+            <div class="lm-kpi-sub">
+                @if (Model.OverdueLoansCount > 0)
+                {
+                    <span class="text-danger font-weight-bold">@Model.OverdueLoansCount overdue</span>
+                    <span>&middot; $@Model.OutstandingFines.ToString("F2") pending fines</span>
+                }
+                else
+                {
+                    <span>All active loans on schedule</span>
+                }
+            </div>
+        </div>
+    </div>
+
+    <div class="col-sm-6 col-lg-3 mb-3 mb-sm-0">
+        <div class="lm-kpi-card">
+            <div class="d-flex justify-content-between align-items-start">
+                <span class="lm-kpi-label">Community</span>
+                <span class="lm-kpi-icon lm-pill-info">👥</span>
+            </div>
+            <div class="lm-kpi-value">@Model.TotalMembers</div>
+            <div class="lm-kpi-sub">Active members &middot; @Model.TotalAuthors authors</div>
+        </div>
+    </div>
+
+    <div class="col-sm-6 col-lg-3">
+        <div class="lm-kpi-card">
+            <div class="d-flex justify-content-between align-items-start">
+                <span class="lm-kpi-label">Catalog Value</span>
+                <span class="lm-kpi-icon lm-pill-warning">💎</span>
+            </div>
+            <div class="lm-kpi-value">$@Model.TotalCatalogValue.ToString("N0")</div>
+            <div class="lm-kpi-sub">Estimated inventory replacement value</div>
+        </div>
+    </div>
+</div>
+
+<div class="row">
+    <!-- Left Column: Recent Circulation & Genre Breakdown -->
+    <div class="col-lg-8 mb-4">
+        <div class="lm-card mb-4">
+            <div class="lm-card-header">
+                <div>
+                    <h2 class="h5 mb-0 font-weight-bold">Recent Circulation</h2>
+                    <small class="text-muted-lm">Latest book checkouts and returns</small>
+                </div>
+                <a asp-controller="Loans" asp-action="Index" class="btn btn-sm btn-lm-outline">View All Loans</a>
+            </div>
+            <div class="table-responsive">
+                @if (Model.RecentLoans.Any())
+                {
+                    <table class="table lm-table">
+                        <thead>
+                            <tr>
+                                <th>Book</th>
+                                <th>Member</th>
+                                <th>Due Date</th>
+                                <th>Status</th>
+                                <th class="text-right">Quick Action</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @foreach (var loan in Model.RecentLoans)
+                            {
+                                <tr>
+                                    <td>
+                                        <a asp-controller="Books" asp-action="Details" asp-route-id="@loan.BookId" class="font-weight-bold" style="color: var(--lm-text);">
+                                            @loan.BookTitle
+                                        </a>
+                                        <div class="small text-muted-lm">@loan.AuthorName</div>
+                                    </td>
+                                    <td>
+                                        <a asp-controller="Members" asp-action="Details" asp-route-id="@loan.MemberId" style="color: var(--lm-text);">
+                                            @loan.MemberName
+                                        </a>
+                                        <div class="small text-muted-lm">@loan.MembershipCode</div>
+                                    </td>
+                                    <td>
+                                        <div>@loan.DueDate.ToString("MMM dd, yyyy")</div>
+                                        @if (loan.IsOverdue)
+                                        {
+                                            <small class="text-danger font-weight-bold">@loan.DaysOverdue d overdue ($@loan.EffectiveFine.ToString("F2"))</small>
+                                        }
+                                    </td>
+                                    <td>
+                                        @if (loan.Status == "Returned")
+                                        {
+                                            <span class="lm-pill lm-pill-success">Returned</span>
+                                        }
+                                        else if (loan.IsOverdue)
+                                        {
+                                            <span class="lm-pill lm-pill-danger">Overdue</span>
+                                        }
+                                        else
+                                        {
+                                            <span class="lm-pill lm-pill-info">Active</span>
+                                        }
+                                    </td>
+                                    <td class="text-right">
+                                        @if (loan.Status != "Returned")
+                                        {
+                                            <form asp-controller="Loans" asp-action="Return" asp-route-id="@loan.LoanId" method="post" class="d-inline">
+                                                @Html.AntiForgeryToken()
+                                                <button type="submit" class="btn btn-sm btn-lm-primary">Return</button>
+                                            </form>
+                                        }
+                                        else
+                                        {
+                                            <span class="small text-muted-lm">@loan.ReturnDate?.ToString("MMM dd")</span>
+                                        }
+                                    </td>
+                                </tr>
+                            }
+                        </tbody>
+                    </table>
+                }
+                else
+                {
+                    <div class="p-4 text-center text-muted-lm">No circulation activity recorded yet.</div>
+                }
+            </div>
+        </div>
+
+        <div class="lm-card">
+            <div class="lm-card-header">
+                <div>
+                    <h2 class="h5 mb-0 font-weight-bold">Catalog by Genre</h2>
+                    <small class="text-muted-lm">Distribution across literary categories</small>
+                </div>
+                <a asp-controller="Books" asp-action="Index" class="btn btn-sm btn-lm-outline">Explore Catalog</a>
+            </div>
+            <div class="lm-card-body">
+                @if (Model.GenreBreakdown.Any())
+                {
+                    <div class="row">
+                        @foreach (var item in Model.GenreBreakdown)
+                        {
+                            <div class="col-md-6 mb-3">
+                                <div class="d-flex justify-content-between align-items-center mb-1">
+                                    <a asp-controller="Books" asp-action="Index" asp-route-genre="@item.Genre" class="font-weight-bold" style="color: var(--lm-text);">
+                                        @item.Genre
+                                    </a>
+                                    <span class="small text-muted-lm">@item.BookCount title(s) &middot; @item.TotalCopies copies</span>
+                                </div>
+                                <div class="lm-progress">
+                                    <div class="lm-progress-bar" style="width: @Math.Max(item.Percentage, 6)%;"></div>
+                                </div>
+                            </div>
+                        }
+                    </div>
+                }
+                else
+                {
+                    <p class="text-muted-lm mb-0">No genres available yet.</p>
+                }
+            </div>
+        </div>
+    </div>
+
+    <!-- Right Column: Low Stock Alerts & Featured -->
+    <div class="col-lg-4">
+        <div class="lm-card mb-4">
+            <div class="lm-card-header">
+                <div>
+                    <h2 class="h5 mb-0 font-weight-bold">Low Stock Alerts</h2>
+                    <small class="text-muted-lm">Titles with 2 or fewer copies</small>
+                </div>
+                <span class="lm-pill @(Model.LowStockBooks.Any() ? "lm-pill-warning" : "lm-pill-success")">
+                    @Model.LowStockBooks.Count alert(s)
+                </span>
+            </div>
+            <div class="lm-card-body">
+                @if (Model.LowStockBooks.Any())
+                {
+                    @foreach (var book in Model.LowStockBooks)
+                    {
+                        <div class="d-flex justify-content-between align-items-center pb-3 mb-3 border-bottom" style="border-color: var(--lm-border) !important;">
+                            <div style="min-width: 0; padding-right: 0.75rem;">
+                                <a asp-controller="Books" asp-action="Details" asp-route-id="@book.BookId" class="font-weight-bold d-block text-truncate" style="color: var(--lm-text);">
+                                    @book.Title
+                                </a>
+                                <small class="text-muted-lm">@book.AuthorName &middot; @book.CopiesAvailable left</small>
+                            </div>
+                            <form asp-controller="Books" asp-action="AdjustStock" asp-route-id="@book.BookId" asp-route-delta="1" method="post">
+                                @Html.AntiForgeryToken()
+                                <button type="submit" class="btn btn-sm btn-lm-outline" title="Restock +1 copy">+1 Copy</button>
+                            </form>
+                        </div>
+                    }
+                }
+                else
+                {
+                    <p class="text-muted-lm mb-0">All catalog titles are well-stocked!</p>
+                }
+            </div>
+        </div>
+
+        <div class="lm-card">
+            <div class="lm-card-header">
+                <div>
+                    <h2 class="h5 mb-0 font-weight-bold">Quick Shelf Picks</h2>
+                    <small class="text-muted-lm">Most available titles ready to lend</small>
+                </div>
+            </div>
+            <div class="lm-card-body">
+                @foreach (var book in Model.FeaturedBooks)
+                {
+                    <div class="d-flex justify-content-between align-items-center mb-3">
+                        <div style="min-width: 0; padding-right: 0.75rem;">
+                            <a asp-controller="Books" asp-action="Details" asp-route-id="@book.BookId" class="font-weight-bold d-block text-truncate" style="color: var(--lm-text);">
+                                @book.Title
+                            </a>
+                            <small class="text-muted-lm">@book.Genre &middot; @book.PublicationYear</small>
+                        </div>
+                        <a asp-controller="Loans" asp-action="Create" asp-route-bookId="@book.BookId" class="btn btn-sm btn-lm-outline">Lend</a>
+                    </div>
+                }
+            </div>
+        </div>
+    </div>
+</div>

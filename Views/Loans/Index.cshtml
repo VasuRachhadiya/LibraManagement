@@ -1,0 +1,158 @@
+@model LibraryManagementSystem.ViewModels.LoansIndexViewModel
+
+@{
+    ViewData["Title"] = "Circulation Desk";
+}
+
+<div class="d-flex flex-column flex-md-row justify-content-between align-items-md-center mb-4" style="gap: 1rem;">
+    <div>
+        <h1 class="h2 font-serif-editorial mb-1" style="font-weight: 700;">Circulation &amp; Loans</h1>
+        <p class="text-muted-lm mb-0">Track active book loans, overdue items, renewals, and returns.</p>
+    </div>
+    <a asp-action="Create" class="btn btn-lm-primary">+ Issue New Loan</a>
+</div>
+
+<!-- Summary Strip -->
+<div class="row mb-4">
+    <div class="col-6 col-md-3 mb-3 mb-md-0">
+        <div class="lm-kpi-card">
+            <span class="lm-kpi-label">Active Loans</span>
+            <div class="lm-kpi-value">@Model.ActiveCount</div>
+        </div>
+    </div>
+    <div class="col-6 col-md-3 mb-3 mb-md-0">
+        <div class="lm-kpi-card">
+            <span class="lm-kpi-label">Overdue</span>
+            <div class="lm-kpi-value text-danger">@Model.OverdueCount</div>
+        </div>
+    </div>
+    <div class="col-6 col-md-3">
+        <div class="lm-kpi-card">
+            <span class="lm-kpi-label">Returned</span>
+            <div class="lm-kpi-value">@Model.ReturnedCount</div>
+        </div>
+    </div>
+    <div class="col-6 col-md-3">
+        <div class="lm-kpi-card">
+            <span class="lm-kpi-label">Pending Fines</span>
+            <div class="lm-kpi-value">$@Model.TotalPendingFines.ToString("F2")</div>
+        </div>
+    </div>
+</div>
+
+<!-- Filter & Search -->
+<div class="lm-card mb-4">
+    <div class="lm-card-body d-flex flex-column flex-lg-row justify-content-between align-items-lg-center" style="gap: 1rem;">
+        <div class="lm-tab-pills">
+            <a asp-action="Index" asp-route-statusFilter="all" asp-route-searchTerm="@Model.SearchTerm"
+               class="lm-tab-pill @(Model.StatusFilter == "all" ? "active" : "")">All</a>
+            <a asp-action="Index" asp-route-statusFilter="active" asp-route-searchTerm="@Model.SearchTerm"
+               class="lm-tab-pill @(Model.StatusFilter == "active" ? "active" : "")">Active (@Model.ActiveCount)</a>
+            <a asp-action="Index" asp-route-statusFilter="overdue" asp-route-searchTerm="@Model.SearchTerm"
+               class="lm-tab-pill @(Model.StatusFilter == "overdue" ? "active" : "")">Overdue (@Model.OverdueCount)</a>
+            <a asp-action="Index" asp-route-statusFilter="returned" asp-route-searchTerm="@Model.SearchTerm"
+               class="lm-tab-pill @(Model.StatusFilter == "returned" ? "active" : "")">Returned (@Model.ReturnedCount)</a>
+        </div>
+
+        <form method="get" asp-action="Index" class="d-flex" style="gap: 0.5rem;">
+            <input type="hidden" name="statusFilter" value="@Model.StatusFilter" />
+            <input type="text" name="searchTerm" value="@Model.SearchTerm" class="form-control"
+                   placeholder="Search book, author, or member..." style="min-width: 240px;" />
+            <button type="submit" class="btn btn-lm-primary">Search</button>
+            @if (!string.IsNullOrWhiteSpace(Model.SearchTerm))
+            {
+                <a asp-action="Index" asp-route-statusFilter="@Model.StatusFilter" class="btn btn-lm-outline">Clear</a>
+            }
+        </form>
+    </div>
+</div>
+
+<div class="lm-card">
+    <div class="table-responsive">
+        @if (Model.Loans.Any())
+        {
+            <table class="table lm-table">
+                <thead>
+                    <tr>
+                        <th>Book</th>
+                        <th>Borrower</th>
+                        <th>Borrowed</th>
+                        <th>Due Date</th>
+                        <th>Status / Fine</th>
+                        <th class="text-right">Actions</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var loan in Model.Loans)
+                    {
+                        <tr>
+                            <td>
+                                <a asp-controller="Books" asp-action="Details" asp-route-id="@loan.BookId" class="font-weight-bold" style="color: var(--lm-text);">
+                                    @loan.BookTitle
+                                </a>
+                                <div class="small text-muted-lm">@loan.AuthorName &middot; @loan.BookGenre</div>
+                            </td>
+                            <td>
+                                <a asp-controller="Members" asp-action="Details" asp-route-id="@loan.MemberId" class="font-weight-bold" style="color: var(--lm-text);">
+                                    @loan.MemberName
+                                </a>
+                                <div class="small text-muted-lm">@loan.MembershipCode &middot; @loan.MemberTier</div>
+                            </td>
+                            <td>@loan.BorrowDate.ToString("MMM dd, yyyy")</td>
+                            <td>
+                                <div>@loan.DueDate.ToString("MMM dd, yyyy")</div>
+                                @if (loan.ReturnDate.HasValue)
+                                {
+                                    <small class="text-muted-lm">Returned @loan.ReturnDate.Value.ToString("MMM dd")</small>
+                                }
+                            </td>
+                            <td>
+                                @if (loan.Status == "Returned")
+                                {
+                                    <span class="lm-pill lm-pill-success">Returned</span>
+                                    if (loan.EffectiveFine > 0)
+                                    {
+                                        <div class="small text-muted-lm mt-1">Fine paid: $@loan.EffectiveFine.ToString("F2")</div>
+                                    }
+                                }
+                                else if (loan.IsOverdue)
+                                {
+                                    <span class="lm-pill lm-pill-danger">Overdue (@loan.DaysOverdue d)</span>
+                                    <div class="small text-danger font-weight-bold mt-1">Fine: $@loan.EffectiveFine.ToString("F2")</div>
+                                }
+                                else
+                                {
+                                    <span class="lm-pill lm-pill-info">Active</span>
+                                }
+                            </td>
+                            <td class="text-right text-nowrap">
+                                @if (loan.Status != "Returned")
+                                {
+                                    <form asp-action="Return" asp-route-id="@loan.LoanId" method="post" class="d-inline">
+                                        @Html.AntiForgeryToken()
+                                        <button type="submit" class="btn btn-sm btn-lm-primary">Return</button>
+                                    </form>
+                                    <form asp-action="Renew" asp-route-id="@loan.LoanId" method="post" class="d-inline">
+                                        @Html.AntiForgeryToken()
+                                        <button type="submit" class="btn btn-sm btn-lm-outline" title="Extend due date by 7 days">+7d Renew</button>
+                                    </form>
+                                }
+                                <form asp-action="Delete" asp-route-id="@loan.LoanId" method="post" class="d-inline">
+                                    @Html.AntiForgeryToken()
+                                    <button type="button" class="btn btn-sm btn-outline-danger js-confirm-delete"
+                                            data-confirm-message="Delete this loan record for '@loan.BookTitle'?">Delete</button>
+                                </form>
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        }
+        else
+        {
+            <div class="p-5 text-center text-muted-lm">
+                No loan records match the current filter.
+            </div>
+        }
+    </div>
+</div>

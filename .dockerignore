@@ -1,0 +1,10 @@
+bin/
+obj/
+.vs/
+.git/
+.vercel/
+*.db
+*.db-shm
+*.db-wal
+library.db
+appsettings.Development.json

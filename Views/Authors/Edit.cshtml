@@ -1,0 +1,61 @@
+@model LibraryManagementSystem.Models.Author
+
+@{
+    ViewData["Title"] = "Edit Author";
+}
+
+<div class="row justify-content-center">
+    <div class="col-lg-7">
+        <div class="d-flex justify-content-between align-items-center mb-3">
+            <div>
+                <h1 class="h2 font-serif-editorial mb-1" style="font-weight: 700;">Edit Author</h1>
+                <p class="text-muted-lm mb-0">Update author biography and contact details.</p>
+            </div>
+            <a asp-action="Index" class="btn btn-lm-outline">Back to Authors</a>
+        </div>
+
+        <div class="lm-card">
+            <div class="lm-card-body">
+                <form asp-action="Edit" method="post">
+                    @Html.AntiForgeryToken()
+                    <input type="hidden" asp-for="AuthorId" />
+                    <div asp-validation-summary="ModelOnly" class="text-danger mb-3"></div>
+
+                    <div class="row">
+                        <div class="col-md-6 form-group">
+                            <label asp-for="Name" class="font-weight-bold small"></label>
+                            <input asp-for="Name" class="form-control" />
+                            <span asp-validation-for="Name" class="text-danger small"></span>
+                        </div>
+                        <div class="col-md-6 form-group">
+                            <label asp-for="Country" class="font-weight-bold small"></label>
+                            <input asp-for="Country" class="form-control" />
+                            <span asp-validation-for="Country" class="text-danger small"></span>
+                        </div>
+                    </div>
+
+                    <div class="form-group">
+                        <label asp-for="Email" class="font-weight-bold small"></label>
+                        <input asp-for="Email" type="email" class="form-control" />
+                        <span asp-validation-for="Email" class="text-danger small"></span>
+                    </div>
+
+                    <div class="form-group">
+                        <label asp-for="Bio" class="font-weight-bold small"></label>
+                        <textarea asp-for="Bio" class="form-control" rows="4"></textarea>
+                        <span asp-validation-for="Bio" class="text-danger small"></span>
+                    </div>
+
+                    <div class="d-flex justify-content-end pt-3 border-top" style="gap: 0.5rem; border-color: var(--lm-border) !important;">
+                        <a asp-action="Index" class="btn btn-lm-outline">Cancel</a>
+                        <button type="submit" class="btn btn-lm-primary">Save Changes</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    @{await Html.RenderPartialAsync("_ValidationScriptsPartial");}
+}

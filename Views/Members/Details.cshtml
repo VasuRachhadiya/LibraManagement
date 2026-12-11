@@ -1,0 +1,110 @@
+@model LibraryManagementSystem.Models.Member
+
+@{
+    ViewData["Title"] = Model.FullName;
+}
+
+<div class="d-flex flex-column flex-md-row justify-content-between align-items-md-center mb-4" style="gap: 1rem;">
+    <div>
+        <span class="lm-pill lm-pill-info mb-2">@Model.Tier Member &middot; @Model.MembershipCode</span>
+        <h1 class="h2 font-serif-editorial mb-1" style="font-weight: 700;">@Model.FullName</h1>
+        <p class="text-muted-lm mb-0">@Model.Email @(string.IsNullOrEmpty(Model.Phone) ? "" : "· " + Model.Phone)</p>
+    </div>
+    <div class="d-flex" style="gap: 0.5rem;">
+        @if (Model.IsActive)
+        {
+            <a asp-controller="Loans" asp-action="Create" asp-route-memberId="@Model.MemberId" class="btn btn-lm-primary">+ Issue Book</a>
+        }
+        <a asp-action="Edit" asp-route-id="@Model.MemberId" class="btn btn-lm-outline">Edit Profile</a>
+        <a asp-action="Index" class="btn btn-lm-outline">Back to Members</a>
+    </div>
+</div>
+
+<div class="lm-card mb-4">
+    <div class="lm-card-header">
+        <h2 class="h5 mb-0 font-weight-bold">Patron Overview</h2>
+        <span class="lm-pill @(Model.IsActive ? "lm-pill-success" : "lm-pill-neutral")">
+            @(Model.IsActive ? "Active" : "Inactive")
+        </span>
+    </div>
+    <div class="lm-card-body">
+        <dl class="row mb-0">
+            <dt class="col-sm-3 text-muted-lm">Membership Code</dt>
+            <dd class="col-sm-9"><code>@Model.MembershipCode</code></dd>
+
+            <dt class="col-sm-3 text-muted-lm">Joined Date</dt>
+            <dd class="col-sm-9">@Model.JoinedDate.ToString("MMM dd, yyyy")</dd>
+
+            <dt class="col-sm-3 text-muted-lm">Total Loans</dt>
+            <dd class="col-sm-9">@(Model.Loans?.Count ?? 0) (@(Model.Loans?.Count(l => l.Status != "Returned") ?? 0) active)</dd>
+        </dl>
+    </div>
+</div>
+
+<div class="lm-card">
+    <div class="lm-card-header">
+        <h2 class="h5 mb-0 font-weight-bold">Borrowing History</h2>
+    </div>
+    <div class="table-responsive">
+        @if (Model.Loans != null && Model.Loans.Any())
+        {
+            <table class="table lm-table">
+                <thead>
+                    <tr>
+                        <th>Book</th>
+                        <th>Borrowed</th>
+                        <th>Due Date</th>
+                        <th>Status</th>
+                        <th class="text-right">Action</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var loan in Model.Loans.OrderByDescending(l => l.BorrowDate))
+                    {
+                        <tr>
+                            <td>
+                                <a asp-controller="Books" asp-action="Details" asp-route-id="@loan.BookId" class="font-weight-bold" style="color: var(--lm-text);">
+                                    @loan.Book?.Title
+                                </a>
+                                <div class="small text-muted-lm">@loan.Book?.Author?.Name</div>
+                            </td>
+                            <td>@loan.BorrowDate.ToString("MMM dd, yyyy")</td>
+                            <td>@loan.DueDate.ToString("MMM dd, yyyy")</td>
+                            <td>
+                                @if (loan.Status == "Returned")
+                                {
+                                    <span class="lm-pill lm-pill-success">Returned</span>
+                                }
+                                else if (loan.IsOverdue)
+                                {
+                                    <span class="lm-pill lm-pill-danger">Overdue ($@loan.EffectiveFine.ToString("F2"))</span>
+                                }
+                                else
+                                {
+                                    <span class="lm-pill lm-pill-info">Active</span>
+                                }
+                            </td>
+                            <td class="text-right">
+                                @if (loan.Status != "Returned")
+                                {
+                                    <form asp-controller="Loans" asp-action="Return" asp-route-id="@loan.LoanId" method="post" class="d-inline">
+                                        @Html.AntiForgeryToken()
+                                        <button type="submit" class="btn btn-sm btn-lm-primary">Return</button>
+                                    </form>
+                                }
+                                else
+                                {
+                                    <span class="small text-muted-lm">Returned @loan.ReturnDate?.ToString("MMM dd")</span>
+                                }
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        }
+        else
+        {
+            <div class="p-4 text-muted-lm">This member has not borrowed any books yet.</div>
+        }
+    </div>
+</div>

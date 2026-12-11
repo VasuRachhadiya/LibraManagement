@@ -1,0 +1,74 @@
+@model LibraryManagementSystem.Models.Author
+
+@{
+    ViewData["Title"] = Model.Name;
+}
+
+<div class="d-flex flex-column flex-md-row justify-content-between align-items-md-center mb-4" style="gap: 1rem;">
+    <div>
+        <span class="lm-pill lm-pill-neutral mb-2">@(string.IsNullOrEmpty(Model.Country) ? "Author Profile" : Model.Country)</span>
+        <h1 class="h2 font-serif-editorial mb-1" style="font-weight: 700;">@Model.Name</h1>
+        <p class="text-muted-lm mb-0">@(string.IsNullOrEmpty(Model.Email) ? "No email listed" : Model.Email)</p>
+    </div>
+    <div class="d-flex" style="gap: 0.5rem;">
+        <a asp-controller="Books" asp-action="Create" asp-route-authorId="@Model.AuthorId" class="btn btn-lm-primary">+ Add Book by Author</a>
+        <a asp-action="Edit" asp-route-id="@Model.AuthorId" class="btn btn-lm-outline">Edit</a>
+        <a asp-action="Index" class="btn btn-lm-outline">Back to Authors</a>
+    </div>
+</div>
+
+<div class="lm-card mb-4">
+    <div class="lm-card-header">
+        <h2 class="h5 mb-0 font-weight-bold">Biography</h2>
+        <span class="lm-pill lm-pill-success">@(Model.Books?.Count ?? 0) Title(s)</span>
+    </div>
+    <div class="lm-card-body">
+        <p class="mb-0">@(string.IsNullOrEmpty(Model.Bio) ? "No biography recorded for this author." : Model.Bio)</p>
+    </div>
+</div>
+
+<div class="lm-card">
+    <div class="lm-card-header">
+        <h2 class="h5 mb-0 font-weight-bold">Published Works in Catalog</h2>
+    </div>
+    <div class="table-responsive">
+        @if (Model.Books != null && Model.Books.Any())
+        {
+            <table class="table lm-table">
+                <thead>
+                    <tr>
+                        <th>Title</th>
+                        <th>Genre</th>
+                        <th>Year</th>
+                        <th>Price</th>
+                        <th>Available</th>
+                        <th class="text-right">Action</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var book in Model.Books.OrderBy(b => b.PublicationYear))
+                    {
+                        <tr>
+                            <td>
+                                <a asp-controller="Books" asp-action="Details" asp-route-id="@book.BookId" class="font-weight-bold" style="color: var(--lm-text);">
+                                    @book.Title
+                                </a>
+                            </td>
+                            <td><span class="lm-pill lm-pill-neutral">@book.Genre</span></td>
+                            <td>@book.PublicationYear</td>
+                            <td>$@book.Price.ToString("F2")</td>
+                            <td>@book.CopiesAvailable</td>
+                            <td class="text-right">
+                                <a asp-controller="Books" asp-action="Details" asp-route-id="@book.BookId" class="btn btn-sm btn-lm-outline">View</a>
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        }
+        else
+        {
+            <div class="p-4 text-muted-lm">No books registered for this author yet.</div>
+        }
+    </div>
+</div>

@@ -1,0 +1,142 @@
+@model LibraryManagementSystem.ViewModels.BookAuthorItemViewModel
+@using LibraryManagementSystem.Models
+@{
+    ViewData["Title"] = Model.Title;
+    var recentLoans = ViewBag.RecentBookLoans as List<Loan> ?? new List<Loan>();
+}
+
+<div class="d-flex flex-column flex-md-row justify-content-between align-items-md-center mb-4" style="gap: 1rem;">
+    <div>
+        <span class="lm-pill lm-pill-neutral mb-2">@Model.Genre</span>
+        <h1 class="h2 font-serif-editorial mb-1" style="font-weight: 700;">@Model.Title</h1>
+        <p class="text-muted-lm mb-0">by <strong>@Model.AuthorName</strong> &middot; Published @Model.PublicationYear</p>
+    </div>
+
+    <div class="d-flex flex-wrap" style="gap: 0.5rem;">
+        @if (Model.CopiesAvailable > 0)
+        {
+            <a asp-controller="Loans" asp-action="Create" asp-route-bookId="@Model.BookId" class="btn btn-lm-primary">Issue Loan</a>
+        }
+        <a asp-action="Edit" asp-route-id="@Model.BookId" class="btn btn-lm-outline">Edit Book</a>
+        <a asp-action="Index" class="btn btn-lm-outline">Back to Catalog</a>
+    </div>
+</div>
+
+<div class="row">
+    <div class="col-lg-7 mb-4">
+        <div class="lm-card h-100">
+            <div class="lm-card-header">
+                <h2 class="h5 mb-0 font-weight-bold">Book Specifications</h2>
+                @if (Model.CopiesAvailable == 0)
+                {
+                    <span class="lm-pill lm-pill-danger">Out of Stock</span>
+                }
+                else if (Model.CopiesAvailable <= 2)
+                {
+                    <span class="lm-pill lm-pill-warning">Low Stock (@Model.CopiesAvailable)</span>
+                }
+                else
+                {
+                    <span class="lm-pill lm-pill-success">@Model.CopiesAvailable Copies Available</span>
+                }
+            </div>
+            <div class="lm-card-body">
+                <dl class="row mb-0">
+                    <dt class="col-sm-4 text-muted-lm">Book Title</dt>
+                    <dd class="col-sm-8 font-weight-bold">@Model.Title</dd>
+
+                    <dt class="col-sm-4 text-muted-lm">Genre</dt>
+                    <dd class="col-sm-8">@Model.Genre</dd>
+
+                    <dt class="col-sm-4 text-muted-lm">Publication Year</dt>
+                    <dd class="col-sm-8">@Model.PublicationYear</dd>
+
+                    <dt class="col-sm-4 text-muted-lm">ISBN</dt>
+                    <dd class="col-sm-8">@(string.IsNullOrEmpty(Model.ISBN) ? "N/A" : Model.ISBN)</dd>
+
+                    <dt class="col-sm-4 text-muted-lm">List Price</dt>
+                    <dd class="col-sm-8">$@Model.Price.ToString("F2")</dd>
+
+                    <dt class="col-sm-4 text-muted-lm">Copies Available</dt>
+                    <dd class="col-sm-8">@Model.CopiesAvailable (@Model.ActiveLoansCount currently on loan)</dd>
+                </dl>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-lg-5 mb-4">
+        <div class="lm-card h-100">
+            <div class="lm-card-header">
+                <h2 class="h5 mb-0 font-weight-bold">About the Author</h2>
+                <a asp-controller="Authors" asp-action="Details" asp-route-id="@Model.AuthorId" class="btn btn-sm btn-lm-outline">Author Profile</a>
+            </div>
+            <div class="lm-card-body">
+                <h3 class="h5 font-weight-bold mb-1">@Model.AuthorName</h3>
+                <p class="small text-muted-lm mb-3">
+                    @(string.IsNullOrEmpty(Model.AuthorCountry) ? "International" : Model.AuthorCountry)
+                    @if (!string.IsNullOrEmpty(Model.AuthorEmail))
+                    {
+                        <span>&middot; @Model.AuthorEmail</span>
+                    }
+                </p>
+                <p class="mb-0">@(string.IsNullOrEmpty(Model.AuthorBio) ? "No biography recorded for this author yet." : Model.AuthorBio)</p>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="lm-card">
+    <div class="lm-card-header">
+        <h2 class="h5 mb-0 font-weight-bold">Recent Circulation History</h2>
+        <a asp-controller="Loans" asp-action="Index" class="btn btn-sm btn-lm-outline">All Loans</a>
+    </div>
+    <div class="table-responsive">
+        @if (recentLoans.Any())
+        {
+            <table class="table lm-table">
+                <thead>
+                    <tr>
+                        <th>Member</th>
+                        <th>Borrowed</th>
+                        <th>Due Date</th>
+                        <th>Returned</th>
+                        <th>Status</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var loan in recentLoans)
+                    {
+                        <tr>
+                            <td>
+                                <a asp-controller="Members" asp-action="Details" asp-route-id="@loan.MemberId" class="font-weight-bold" style="color: var(--lm-text);">
+                                    @loan.Member?.FullName
+                                </a>
+                            </td>
+                            <td>@loan.BorrowDate.ToString("MMM dd, yyyy")</td>
+                            <td>@loan.DueDate.ToString("MMM dd, yyyy")</td>
+                            <td>@(loan.ReturnDate?.ToString("MMM dd, yyyy") ?? "—")</td>
+                            <td>
+                                @if (loan.Status == "Returned")
+                                {
+                                    <span class="lm-pill lm-pill-success">Returned</span>
+                                }
+                                else if (loan.IsOverdue)
+                                {
+                                    <span class="lm-pill lm-pill-danger">Overdue</span>
+                                }
+                                else
+                                {
+                                    <span class="lm-pill lm-pill-info">Active</span>
+                                }
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        }
+        else
+        {
+            <div class="p-4 text-muted-lm">No loans recorded for this title yet.</div>
+        }
+    </div>
+</div>

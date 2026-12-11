@@ -1,0 +1,92 @@
+@model LibraryManagementSystem.ViewModels.BookEditViewModel
+
+@{
+    ViewData["Title"] = "Edit Book";
+}
+
+<div class="row justify-content-center">
+    <div class="col-lg-8">
+        <div class="d-flex justify-content-between align-items-center mb-3">
+            <div>
+                <h1 class="h2 font-serif-editorial mb-1" style="font-weight: 700;">Edit Book</h1>
+                <p class="text-muted-lm mb-0">Update catalog details and stock count.</p>
+            </div>
+            <a asp-action="Index" class="btn btn-lm-outline">Back to Catalog</a>
+        </div>
+
+        <div class="lm-card">
+            <div class="lm-card-body">
+                <form asp-action="Edit" method="post">
+                    @Html.AntiForgeryToken()
+                    <input type="hidden" asp-for="BookId" />
+                    <div asp-validation-summary="ModelOnly" class="text-danger mb-3"></div>
+
+                    <div class="row">
+                        <div class="col-md-8 form-group">
+                            <label asp-for="Title" class="font-weight-bold small"></label>
+                            <input asp-for="Title" class="form-control" />
+                            <span asp-validation-for="Title" class="text-danger small"></span>
+                        </div>
+
+                        <div class="col-md-4 form-group">
+                            <label asp-for="PublicationYear" class="font-weight-bold small"></label>
+                            <input asp-for="PublicationYear" class="form-control" type="number" />
+                            <span asp-validation-for="PublicationYear" class="text-danger small"></span>
+                        </div>
+                    </div>
+
+                    <div class="row">
+                        <div class="col-md-6 form-group">
+                            <label asp-for="AuthorId" class="font-weight-bold small">Author</label>
+                            <select asp-for="AuthorId" asp-items="Model.AuthorsList" class="form-control">
+                                <option value="">-- Select Author --</option>
+                            </select>
+                            <span asp-validation-for="AuthorId" class="text-danger small"></span>
+                        </div>
+
+                        <div class="col-md-6 form-group">
+                            <label asp-for="Genre" class="font-weight-bold small"></label>
+                            <input asp-for="Genre" class="form-control" list="genreSuggestions" />
+                            <datalist id="genreSuggestions">
+                                @foreach (var g in Model.SuggestedGenres)
+                                {
+                                    <option value="@g"></option>
+                                }
+                            </datalist>
+                            <span asp-validation-for="Genre" class="text-danger small"></span>
+                        </div>
+                    </div>
+
+                    <div class="row">
+                        <div class="col-md-4 form-group">
+                            <label asp-for="ISBN" class="font-weight-bold small"></label>
+                            <input asp-for="ISBN" class="form-control" />
+                            <span asp-validation-for="ISBN" class="text-danger small"></span>
+                        </div>
+
+                        <div class="col-md-4 form-group">
+                            <label asp-for="Price" class="font-weight-bold small"></label>
+                            <input asp-for="Price" class="form-control" type="number" step="0.01" />
+                            <span asp-validation-for="Price" class="text-danger small"></span>
+                        </div>
+
+                        <div class="col-md-4 form-group">
+                            <label asp-for="CopiesAvailable" class="font-weight-bold small"></label>
+                            <input asp-for="CopiesAvailable" class="form-control" type="number" />
+                            <span asp-validation-for="CopiesAvailable" class="text-danger small"></span>
+                        </div>
+                    </div>
+
+                    <div class="d-flex justify-content-end mt-3 pt-3 border-top" style="gap: 0.5rem; border-color: var(--lm-border) !important;">
+                        <a asp-action="Index" class="btn btn-lm-outline">Cancel</a>
+                        <button type="submit" class="btn btn-lm-primary">Save Changes</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    @{await Html.RenderPartialAsync("_ValidationScriptsPartial");}
+}
