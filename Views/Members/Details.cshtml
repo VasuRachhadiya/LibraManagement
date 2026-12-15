@@ -10,11 +10,12 @@
         <h1 class="h2 font-serif-editorial mb-1" style="font-weight: 700;">@Model.FullName</h1>
         <p class="text-muted-lm mb-0">@Model.Email @(string.IsNullOrEmpty(Model.Phone) ? "" : "· " + Model.Phone)</p>
     </div>
-    <div class="d-flex" style="gap: 0.5rem;">
+    <div class="d-flex flex-wrap" style="gap: 0.5rem;">
         @if (Model.IsActive)
         {
             <a asp-controller="Loans" asp-action="Create" asp-route-memberId="@Model.MemberId" class="btn btn-lm-primary">+ Issue Book</a>
         }
+        <a asp-action="ExportData" asp-route-id="@Model.MemberId" class="btn btn-lm-outline">Export Data (JSON)</a>
         <a asp-action="Edit" asp-route-id="@Model.MemberId" class="btn btn-lm-outline">Edit Profile</a>
         <a asp-action="Index" class="btn btn-lm-outline">Back to Members</a>
     </div>

@@ -1,6 +1,49 @@
-﻿@{
-    ViewData["Title"] = "Privacy Policy";
+@{
+    ViewData["Title"] = "Privacy & Data Notice";
 }
-<h1>@ViewData["Title"]</h1>
 
-<p>Use this page to detail your site's privacy policy.</p>
+<div class="row justify-content-center">
+    <div class="col-lg-9">
+        <div class="d-flex justify-content-between align-items-center mb-4">
+            <div>
+                <h1 class="h2 font-serif-editorial mb-1" style="font-weight: 700;">Privacy &amp; Data Notice</h1>
+                <p class="text-muted-lm mb-0">Transparent overview of personal data handling, local storage, and user rights in LibraManagement.</p>
+            </div>
+            <a asp-controller="Dashboard" asp-action="Index" class="btn btn-lm-outline">Back to Dashboard</a>
+        </div>
+
+        <div class="lm-card mb-4">
+            <div class="lm-card-body">
+                <h2 class="h5 font-weight-bold mb-2">1. Purpose &amp; Scope</h2>
+                <p class="text-muted-lm">
+                    LibraManagement is a demonstration library catalog and circulation management web application.
+                    By default, the live deployment seeds sample/synthetic book, author, member, and loan records for demonstration purposes.
+                    If deployed for real organizational use, the deploying operator (<em>[Insert Organization / Data Fiduciary Name &amp; Contact Email]</em>) is responsible for configuring authentication, persistent encrypted storage, and institutional privacy governance.
+                </p>
+
+                <h2 class="h5 font-weight-bold mt-4 mb-2">2. Data Processed</h2>
+                <ul class="text-muted-lm">
+                    <li><strong>Catalog Data:</strong> Book titles, genres, publication years, ISBNs, prices, copy counts, and author profiles.</li>
+                    <li><strong>Member Records:</strong> Full name, email address, optional phone number, membership code, tier, join date, and active status.</li>
+                    <li><strong>Circulation Records:</strong> Book borrow dates, due dates, return dates, calculated late fines, and optional notes.</li>
+                    <li><strong>Essential Cookies &amp; Browser Preferences:</strong> Strictly necessary Anti-Forgery (`CSRF`) and `TempData` cookies (`HttpOnly`, `SameSite=Lax`), plus optional `localStorage` keys for light/dark theme and grid/table view preferences.</li>
+                </ul>
+
+                <h2 class="h5 font-weight-bold mt-4 mb-2">3. Zero Third-Party Tracking or External CDNs</h2>
+                <p class="text-muted-lm">
+                    This application uses no third-party analytics, advertising trackers, or external font/script CDNs. All stylesheets, scripts, and UI assets are served directly from this origin.
+                </p>
+
+                <h2 class="h5 font-weight-bold mt-4 mb-2">4. Storage &amp; Ephemeral Hosting Behavior</h2>
+                <p class="text-muted-lm">
+                    When hosted on Vercel's stateless container runtime, the SQLite database resides in ephemeral container storage (<code>/tmp/library.db</code>) and resets to the seeded sample dataset when the container instance scales down or restarts. Do not submit real sensitive or confidential personal data into the public demo deployment.
+                </p>
+
+                <h2 class="h5 font-weight-bold mt-4 mb-2">5. Access, Correction, Portability &amp; Erasure</h2>
+                <p class="text-muted-lm mb-0">
+                    Registered member profiles can be viewed, updated, exported as JSON (via the <strong>Export Data (JSON)</strong> action on a Member's Details page), or permanently deleted directly within the Members directory.
+                </p>
+            </div>
+        </div>
+    </div>
+</div>

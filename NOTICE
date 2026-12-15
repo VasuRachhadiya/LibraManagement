@@ -1,0 +1,35 @@
+LibraManagement
+Copyright (c) 2026 VasuRachhadiya and contributors
+
+This product includes software developed by third parties, including components
+licensed under the MIT License and the Apache License, Version 2.0.
+
+------------------------------------------------------------------------
+APACHE LICENSE 2.0 COMPONENTS
+------------------------------------------------------------------------
+
+1. jQuery Validation Unobtrusive (v3.2.11)
+   Copyright (c) .NET Foundation. All rights reserved.
+   Licensed under the Apache License, Version 2.0.
+   See: wwwroot/lib/jquery-validation-unobtrusive/LICENSE.txt
+
+2. SQLitePCLRaw (SQLitePCLRaw.bundle_e_sqlite3, SQLitePCLRaw.core,
+   SQLitePCLRaw.lib.e_sqlite3, SQLitePCLRaw.provider.e_sqlite3 v2.1.13)
+   Copyright (c) Eric Sink / SourceGear, LLC.
+   Licensed under the Apache License, Version 2.0.
+   Repository: https://github.com/ericsink/SQLitePCL.raw
+
+------------------------------------------------------------------------
+MIT LICENSE COMPONENTS
+------------------------------------------------------------------------
+
+- Microsoft.EntityFrameworkCore.Sqlite (v8.0.34) and Microsoft.EntityFrameworkCore.* /
+  Microsoft.Data.Sqlite.Core / Microsoft.Extensions.* (v8.0.x)
+  Copyright (c) .NET Foundation and Contributors.
+- System.Memory (v4.5.3)
+  Copyright (c) .NET Foundation and Contributors.
+- Bootstrap (v4.6.2) - Copyright (c) 2011-2022 The Bootstrap Authors / Twitter, Inc.
+- jQuery (v3.7.1) - Copyright OpenJS Foundation and other contributors.
+- jQuery Validation Plugin (v1.21.0) - Copyright Jörn Zaefferer.
+
+See THIRD_PARTY_LICENSES.md for complete license details and conditions.

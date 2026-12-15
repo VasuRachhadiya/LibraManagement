@@ -8,11 +8,14 @@ RUN dotnet restore LibraryManagementSystem.csproj
 COPY . ./
 RUN dotnet publish LibraryManagementSystem.csproj -c Release -o /app/publish --no-restore
 
-# Stage 2: Runtime image
+# Stage 2: Runtime image (least-privilege non-root user)
 FROM mcr.microsoft.com/dotnet/aspnet:8.0 AS final
 WORKDIR /app
 
 COPY --from=build /app/publish ./
+
+# Run as built-in non-root container user ($APP_UID)
+USER $APP_UID
 
 # Listen on port 80 by default (or $PORT when provided by Vercel)
 ENV ASPNETCORE_ENVIRONMENT=Production

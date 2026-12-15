@@ -1,0 +1,43 @@
+{
+  "bomFormat": "CycloneDX",
+  "specVersion": "1.5",
+  "serialNumber": "urn:uuid:7b1a6f88-5a40-4d91-9e12-4a8e80e1c001",
+  "version": 1,
+  "metadata": {
+    "timestamp": "2026-12-15T06:05:00Z",
+    "component": {
+      "type": "application",
+      "name": "LibraManagement",
+      "version": "1.0.0",
+      "description": "ASP.NET Core 8.0 MVC Library Management System"
+    }
+  },
+  "components": [
+    { "type": "library", "name": "Microsoft.EntityFrameworkCore.Sqlite", "version": "8.0.34", "purl": "pkg:nuget/Microsoft.EntityFrameworkCore.Sqlite@8.0.34", "licenses": [{ "license": { "id": "MIT" } }] },
+    { "type": "library", "name": "Microsoft.Data.Sqlite.Core", "version": "8.0.34", "purl": "pkg:nuget/Microsoft.Data.Sqlite.Core@8.0.34", "licenses": [{ "license": { "id": "MIT" } }] },
+    { "type": "library", "name": "Microsoft.EntityFrameworkCore", "version": "8.0.34", "purl": "pkg:nuget/Microsoft.EntityFrameworkCore@8.0.34", "licenses": [{ "license": { "id": "MIT" } }] },
+    { "type": "library", "name": "Microsoft.EntityFrameworkCore.Abstractions", "version": "8.0.34", "purl": "pkg:nuget/Microsoft.EntityFrameworkCore.Abstractions@8.0.34", "licenses": [{ "license": { "id": "MIT" } }] },
+    { "type": "library", "name": "Microsoft.EntityFrameworkCore.Analyzers", "version": "8.0.34", "purl": "pkg:nuget/Microsoft.EntityFrameworkCore.Analyzers@8.0.34", "licenses": [{ "license": { "id": "MIT" } }] },
+    { "type": "library", "name": "Microsoft.EntityFrameworkCore.Relational", "version": "8.0.34", "purl": "pkg:nuget/Microsoft.EntityFrameworkCore.Relational@8.0.34", "licenses": [{ "license": { "id": "MIT" } }] },
+    { "type": "library", "name": "Microsoft.EntityFrameworkCore.Sqlite.Core", "version": "8.0.34", "purl": "pkg:nuget/Microsoft.EntityFrameworkCore.Sqlite.Core@8.0.34", "licenses": [{ "license": { "id": "MIT" } }] },
+    { "type": "library", "name": "Microsoft.Extensions.Caching.Abstractions", "version": "8.0.0", "purl": "pkg:nuget/Microsoft.Extensions.Caching.Abstractions@8.0.0", "licenses": [{ "license": { "id": "MIT" } }] },
+    { "type": "library", "name": "Microsoft.Extensions.Caching.Memory", "version": "8.0.1", "purl": "pkg:nuget/Microsoft.Extensions.Caching.Memory@8.0.1", "licenses": [{ "license": { "id": "MIT" } }] },
+    { "type": "library", "name": "Microsoft.Extensions.Configuration.Abstractions", "version": "8.0.0", "purl": "pkg:nuget/Microsoft.Extensions.Configuration.Abstractions@8.0.0", "licenses": [{ "license": { "id": "MIT" } }] },
+    { "type": "library", "name": "Microsoft.Extensions.DependencyInjection", "version": "8.0.1", "purl": "pkg:nuget/Microsoft.Extensions.DependencyInjection@8.0.1", "licenses": [{ "license": { "id": "MIT" } }] },
+    { "type": "library", "name": "Microsoft.Extensions.DependencyInjection.Abstractions", "version": "8.0.2", "purl": "pkg:nuget/Microsoft.Extensions.DependencyInjection.Abstractions@8.0.2", "licenses": [{ "license": { "id": "MIT" } }] },
+    { "type": "library", "name": "Microsoft.Extensions.DependencyModel", "version": "8.0.2", "purl": "pkg:nuget/Microsoft.Extensions.DependencyModel@8.0.2", "licenses": [{ "license": { "id": "MIT" } }] },
+    { "type": "library", "name": "Microsoft.Extensions.Logging", "version": "8.0.1", "purl": "pkg:nuget/Microsoft.Extensions.Logging@8.0.1", "licenses": [{ "license": { "id": "MIT" } }] },
+    { "type": "library", "name": "Microsoft.Extensions.Logging.Abstractions", "version": "8.0.2", "purl": "pkg:nuget/Microsoft.Extensions.Logging.Abstractions@8.0.2", "licenses": [{ "license": { "id": "MIT" } }] },
+    { "type": "library", "name": "Microsoft.Extensions.Options", "version": "8.0.2", "purl": "pkg:nuget/Microsoft.Extensions.Options@8.0.2", "licenses": [{ "license": { "id": "MIT" } }] },
+    { "type": "library", "name": "Microsoft.Extensions.Primitives", "version": "8.0.0", "purl": "pkg:nuget/Microsoft.Extensions.Primitives@8.0.0", "licenses": [{ "license": { "id": "MIT" } }] },
+    { "type": "library", "name": "SQLitePCLRaw.bundle_e_sqlite3", "version": "2.1.13", "purl": "pkg:nuget/SQLitePCLRaw.bundle_e_sqlite3@2.1.13", "licenses": [{ "license": { "id": "Apache-2.0" } }] },
+    { "type": "library", "name": "SQLitePCLRaw.core", "version": "2.1.13", "purl": "pkg:nuget/SQLitePCLRaw.core@2.1.13", "licenses": [{ "license": { "id": "Apache-2.0" } }] },
+    { "type": "library", "name": "SQLitePCLRaw.lib.e_sqlite3", "version": "2.1.13", "purl": "pkg:nuget/SQLitePCLRaw.lib.e_sqlite3@2.1.13", "licenses": [{ "license": { "id": "Apache-2.0" } }] },
+    { "type": "library", "name": "SQLitePCLRaw.provider.e_sqlite3", "version": "2.1.13", "purl": "pkg:nuget/SQLitePCLRaw.provider.e_sqlite3@2.1.13", "licenses": [{ "license": { "id": "Apache-2.0" } }] },
+    { "type": "library", "name": "System.Memory", "version": "4.5.3", "purl": "pkg:nuget/System.Memory@4.5.3", "licenses": [{ "license": { "id": "MIT" } }] },
+    { "type": "library", "name": "bootstrap", "version": "4.6.2", "purl": "pkg:npm/bootstrap@4.6.2", "licenses": [{ "license": { "id": "MIT" } }] },
+    { "type": "library", "name": "jquery", "version": "3.7.1", "purl": "pkg:npm/jquery@3.7.1", "licenses": [{ "license": { "id": "MIT" } }] },
+    { "type": "library", "name": "jquery-validation", "version": "1.21.0", "purl": "pkg:npm/jquery-validation@1.21.0", "licenses": [{ "license": { "id": "MIT" } }] },
+    { "type": "library", "name": "jquery-validation-unobtrusive", "version": "3.2.11", "purl": "pkg:npm/jquery-validation-unobtrusive@3.2.11", "licenses": [{ "license": { "id": "Apache-2.0" } }] }
+  ]
+}

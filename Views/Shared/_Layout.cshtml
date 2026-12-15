@@ -7,9 +7,6 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>@ViewData["Title"] - LibraManagement</title>
-    <link rel="preconnect" href="https://fonts.googleapis.com" />
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-    <link href="https://fonts.googleapis.com/css2?family=Newsreader:opsz,wght@6..72,600;6..72,700&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
     <link rel="stylesheet" href="~/lib/bootstrap/dist/css/bootstrap.min.css" />
     <link rel="stylesheet" href="~/css/site.css" asp-append-version="true" />
 </head>
@@ -123,7 +120,8 @@
             <div>
                 <a asp-controller="Dashboard" asp-action="Index" class="text-muted-lm mr-3">Dashboard</a>
                 <a asp-controller="Books" asp-action="ExportCsv" class="text-muted-lm mr-3">Export CSV</a>
-                <a href="/api/health" target="_blank" class="text-muted-lm">API Health</a>
+                <a asp-controller="Home" asp-action="Privacy" class="text-muted-lm mr-3">Privacy</a>
+                <a href="/api/health" target="_blank" rel="noopener noreferrer" class="text-muted-lm">API Health</a>
             </div>
         </div>
     </footer>

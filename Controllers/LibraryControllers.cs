@@ -328,6 +328,11 @@ namespace LibraryManagementSystem.Controllers
             static string Escape(string value)
             {
                 if (string.IsNullOrEmpty(value)) return "";
+                // Neutralize CSV formula injection (CWE-1236) in spreadsheet applications
+                if (value[0] == '=' || value[0] == '+' || value[0] == '-' || value[0] == '@' || value[0] == '\t' || value[0] == '\r')
+                {
+                    value = "'" + value;
+                }
                 return "\"" + value.Replace("\"", "\"\"") + "\"";
             }
 
@@ -350,7 +355,8 @@ namespace LibraryManagementSystem.Controllers
             var book = await _context.Books.FindAsync(id);
             if (book == null) return NotFound();
 
-            var nextCount = Math.Max(0, Math.Min(1000, book.CopiesAvailable + delta));
+            var boundedDelta = Math.Clamp(delta, -10, 10);
+            var nextCount = Math.Max(0, Math.Min(1000, book.CopiesAvailable + boundedDelta));
             book.CopiesAvailable = nextCount;
             await _context.SaveChangesAsync();
 
@@ -586,7 +592,7 @@ namespace LibraryManagementSystem.Controllers
 
         [HttpPost]
         [ValidateAntiForgeryToken]
-        public async Task<IActionResult> Create(Author author)
+        public async Task<IActionResult> Create([Bind("Name,Bio,Email,Country")] Author author)
         {
             if (ModelState.IsValid)
             {
@@ -610,7 +616,7 @@ namespace LibraryManagementSystem.Controllers
 
         [HttpPost]
         [ValidateAntiForgeryToken]
-        public async Task<IActionResult> Edit(int id, Author author)
+        public async Task<IActionResult> Edit(int id, [Bind("AuthorId,Name,Bio,Email,Country")] Author author)
         {
             if (id != author.AuthorId) return NotFound();
 
@@ -708,6 +714,49 @@ namespace LibraryManagementSystem.Controllers
             return View(member);
         }
 
+        // GET: Members/ExportData/5 (Data portability JSON export)
+        public async Task<IActionResult> ExportData(int? id)
+        {
+            if (id == null) return NotFound();
+
+            var member = await _context.Members
+                .Include(m => m.Loans)
+                    .ThenInclude(l => l.Book)
+                .FirstOrDefaultAsync(m => m.MemberId == id);
+
+            if (member == null) return NotFound();
+
+            var payload = new
+            {
+                exportedAtUtc = DateTime.UtcNow,
+                member = new
+                {
+                    member.MemberId,
+                    member.FullName,
+                    member.Email,
+                    member.Phone,
+                    member.MembershipCode,
+                    member.Tier,
+                    member.JoinedDate,
+                    member.IsActive
+                },
+                loans = member.Loans.OrderByDescending(l => l.BorrowDate).Select(l => new
+                {
+                    l.LoanId,
+                    BookTitle = l.Book?.Title,
+                    l.BorrowDate,
+                    l.DueDate,
+                    l.ReturnDate,
+                    l.Status,
+                    l.FineAmount,
+                    l.Notes
+                })
+            };
+
+            var json = System.Text.Json.JsonSerializer.Serialize(payload, new System.Text.Json.JsonSerializerOptions { WriteIndented = true });
+            return File(Encoding.UTF8.GetBytes(json), "application/json", $"member-{member.MembershipCode}-data.json");
+        }
+
         public async Task<IActionResult> Create()
         {
             var nextNum = 1001 + await _context.Members.CountAsync();
@@ -723,7 +772,7 @@ namespace LibraryManagementSystem.Controllers
 
         [HttpPost]
         [ValidateAntiForgeryToken]
-        public async Task<IActionResult> Create(Member member)
+        public async Task<IActionResult> Create([Bind("FullName,Email,Phone,MembershipCode,Tier,JoinedDate,IsActive")] Member member)
         {
             if (ModelState.IsValid)
             {
@@ -751,7 +800,7 @@ namespace LibraryManagementSystem.Controllers
 
         [HttpPost]
         [ValidateAntiForgeryToken]
-        public async Task<IActionResult> Edit(int id, Member member)
+        public async Task<IActionResult> Edit(int id, [Bind("MemberId,FullName,Email,Phone,MembershipCode,Tier,JoinedDate,IsActive")] Member member)
         {
             if (id != member.MemberId) return NotFound();
 
